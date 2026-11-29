@@ -2958,3 +2958,17 @@ fieldset.gaveta-conteudo {
     grid-column: 1 / -1;
   }
 }
+
+/* Em telas muito estreitas (320 px) "Canceladas" + contagem não cabem lado a lado: a contagem desce */
+@media (max-width: 360px) {
+  .segmentos-largos button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .segmentos-largos .contagem {
+    margin-left: 0;
+  }
+}
