@@ -4,7 +4,7 @@ Aplicação web para a gestão administrativa do **Na Mochila**, associação de
 
 O primeiro módulo é o **controle financeiro**: cadastro de alunos, responsáveis e matrículas, controle de mensalidades e pendências, apadrinhamento de alunos por empresas, despesas, receitas, saldo, fluxo de caixa e previsão de receita.
 
-Projeto acadêmico da UFOP (DECSI), desenvolvido em dupla para as disciplinas CSI991 (Projeto Integrador II) e CSI606 (Sistemas Web I), em parceria com a própria associação.
+Projeto acadêmico da UFOP em parceria com a própria associação.
 
 ## Endereços
 
