@@ -20,6 +20,45 @@ type Cartao = {
   tom: 'normal' | 'positivo' | 'atencao' | 'negativo'
 }
 
+function cartoesDasEmpresas(resumo: Resumo): Cartao[] {
+  const empresas = resumo.empresas
+  const foraDoPrazo = empresas.notas_fora_do_prazo
+  const emAtraso = empresas.empresas_em_atraso > 0
+  return [
+    {
+      para: '/cobrancas',
+      rotulo: 'A receber das empresas',
+      valor: formatarMoeda(empresas.a_receber),
+      detalhe:
+        empresas.cobrancas_em_aberto > 0
+          ? plural(empresas.cobrancas_em_aberto, 'cobrança em aberto', 'cobranças em aberto')
+          : 'Nada a receber',
+      tom: 'normal',
+    },
+    {
+      para: '/cobrancas',
+      rotulo: 'Notas a emitir',
+      valor: formatarMoeda(empresas.a_emitir),
+      detalhe:
+        empresas.notas_a_emitir === 0
+          ? 'Nenhuma nota a emitir'
+          : foraDoPrazo > 0
+            ? `${plural(empresas.notas_a_emitir, 'nota', 'notas')} · ${plural(foraDoPrazo, 'fora do prazo', 'fora do prazo')}`
+            : plural(empresas.notas_a_emitir, 'nota', 'notas'),
+      tom: foraDoPrazo > 0 ? 'atencao' : 'normal',
+    },
+    {
+      para: '/cobrancas',
+      rotulo: 'Empresas em atraso',
+      valor: formatarMoeda(empresas.em_atraso),
+      detalhe: emAtraso
+        ? `${plural(empresas.empresas_em_atraso, 'empresa', 'empresas')} · ${plural(empresas.cobrancas_em_atraso, 'cobrança', 'cobranças')}`
+        : 'Nenhuma empresa em atraso',
+      tom: emAtraso ? 'atencao' : 'normal',
+    },
+  ]
+}
+
 function cartoes(resumo: Resumo): Cartao[] {
   const mes = nomeDoMes(resumo.mes)
   const saldo = Number(resumo.saldo)
@@ -60,7 +99,30 @@ function cartoes(resumo: Resumo): Cartao[] {
   ]
 }
 
-/** Os quatro números do mês na tela inicial (RF23). Cada um leva à tela que o detalha. */
+function Cartoes({ itens, classe = '' }: { itens: Cartao[]; classe?: string }) {
+  return (
+    <ul className={`resumo-cartoes ${classe}`.trim()}>
+      {itens.map((cartao) => (
+        <li key={cartao.rotulo}>
+          <Link to={cartao.para} className={`resumo-cartao resumo-${cartao.tom}`}>
+            <span className="resumo-rotulo">
+              {cartao.tom === 'negativo' && <TriangleAlert size={15} aria-hidden="true" />}
+              {cartao.rotulo}
+            </span>
+            <strong className="resumo-valor">{cartao.valor}</strong>
+            <span className="resumo-detalhe">{cartao.detalhe}</span>
+            <ChevronRight size={18} className="linha-seta" aria-hidden="true" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * Os números do mês na tela inicial (RF23) e o que as empresas padrinhas devem (RF32).
+ * Cada cartão leva à tela que o detalha.
+ */
 export default function ResumoDoMes() {
   const [resumo, setResumo] = useState<Resumo | null>(null)
   const [falhou, setFalhou] = useState(false)
@@ -92,21 +154,11 @@ export default function ResumoDoMes() {
       ) : resumo === null ? (
         <Carregando linhas={2} />
       ) : (
-        <ul className="resumo-cartoes">
-          {cartoes(resumo).map((cartao) => (
-            <li key={cartao.rotulo}>
-              <Link to={cartao.para} className={`resumo-cartao resumo-${cartao.tom}`}>
-                <span className="resumo-rotulo">
-                  {cartao.tom === 'negativo' && <TriangleAlert size={15} aria-hidden="true" />}
-                  {cartao.rotulo}
-                </span>
-                <strong className="resumo-valor">{cartao.valor}</strong>
-                <span className="resumo-detalhe">{cartao.detalhe}</span>
-                <ChevronRight size={18} className="linha-seta" aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <Cartoes itens={cartoes(resumo)} />
+          <h3 id="resumo-empresas-titulo">Empresas padrinhas</h3>
+          <Cartoes itens={cartoesDasEmpresas(resumo)} classe="resumo-cartoes-tres" />
+        </>
       )}
     </section>
   )

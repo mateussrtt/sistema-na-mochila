@@ -10,6 +10,7 @@ import Entrar from './pages/Entrar'
 import Inicio from './pages/Inicio'
 import Caixa from './pages/caixa/Caixa'
 import Cobrancas from './pages/cobrancas/Cobrancas'
+import RelatorioDaEmpresa from './pages/cobrancas/RelatorioDaEmpresa'
 import Despesas from './pages/despesas/Despesas'
 import Mensalidades from './pages/mensalidades/Mensalidades'
 import NaoEncontrada from './pages/NaoEncontrada'
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="mensalidades" element={<Mensalidades />} />
           <Route path="pendencias" element={<Pendencias />} />
           <Route path="cobrancas" element={<Cobrancas />} />
+          <Route path="cobrancas/empresa/:id" element={<RelatorioDaEmpresa />} />
           <Route path="despesas" element={<Despesas />} />
           <Route path="receitas" element={<Receitas />} />
           <Route path="caixa" element={<Caixa />} />

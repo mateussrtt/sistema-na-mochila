@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 
 import {
   NOME_DA_FORMA_COBRANCA,
@@ -110,6 +111,8 @@ export default function DetalheCobranca({ cobranca, aoConcluir, aoDesatualizar, 
           <dd>
             {cobranca.padrinho.nome}
             {!cobranca.padrinho.ativo && ' (inativa)'}
+            {' · '}
+            <Link to={`/cobrancas/empresa/${cobranca.padrinho.id}`}>Ver relatório</Link>
           </dd>
           <dt>Mês</dt>
           <dd>{nomeDoMesComMaiuscula(cobranca.competencia.slice(0, 7))}</dd>
