@@ -136,8 +136,8 @@ export default function Previsao() {
 
           <p className="nota nota-caixa">
             A previsão considera as matrículas de hoje: quem tem bolsa integral não paga, e o aluno
-            apadrinhado é cobrado da empresa. Uma matrícula nova ou encerrada muda a previsão na
-            hora.
+            apadrinhado entra pelo valor que a empresa paga. Uma matrícula nova ou encerrada muda a
+            previsão na hora.
           </p>
         </>
       )}

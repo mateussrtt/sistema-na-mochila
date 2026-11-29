@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -5,12 +6,14 @@ from sqlalchemy.orm import Session
 
 from app.core import tempo
 from app.core.acesso import LOGADO
+from app.core.empresas import resumo_das_empresas
 from app.core.saldo import saldo_do_mes
 from app.db.session import get_db
 from app.routers.pendencias import listar as listar_pendencias
 from app.schemas.resumo import (
     DespesasLeitura,
     EmAtrasoLeitura,
+    EmpresasLeitura,
     RecebidoLeitura,
     ResumoDoMesLeitura,
 )
@@ -28,11 +31,14 @@ def consultar(db: Banco) -> ResumoDoMesLeitura:
     Sem conta própria, para os números nunca destoarem das telas que os detalham:
     - recebido, despesas e saldo vêm do caixa do mês (`/caixa`), pela data em que o dinheiro
       entrou ou saiu e sem os lançamentos cancelados (RN10, RN12);
-    - em atraso vem do painel de pendências (`/pendencias`), de todos os meses (RN07).
+    - em atraso vem do painel de pendências (`/pendencias`), de todos os meses (RN07);
+    - empresas vem da tela de cobrança dos padrinhos (`/cobrancas`), de todos os meses (RF32).
     """
-    mes = tempo.hoje().replace(day=1)
+    hoje = tempo.hoje()
+    mes = hoje.replace(day=1)
     caixa = saldo_do_mes(db, mes)
     pendencias = listar_pendencias(db=db, mes=None).resumo
+    empresas = resumo_das_empresas(db, hoje)
     return ResumoDoMesLeitura(
         mes=mes.strftime("%Y-%m"),
         recebido=RecebidoLeitura(total=caixa.entradas.total, quantidade=caixa.entradas.quantidade),
@@ -43,5 +49,6 @@ def consultar(db: Banco) -> ResumoDoMesLeitura:
             responsaveis=pendencias.responsaveis,
         ),
         despesas=DespesasLeitura(total=caixa.saidas.total, quantidade=caixa.saidas.quantidade),
+        empresas=EmpresasLeitura(**asdict(empresas)),
         saldo=caixa.saldo,
     )

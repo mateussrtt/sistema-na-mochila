@@ -1,4 +1,5 @@
 import type { Situacao } from './cadastros'
+import type { SituacaoCobranca } from './cobrancas'
 import { apiEnviar, apiGet } from './client'
 
 /** Empresa que paga as mensalidades de alunos apadrinhados */
@@ -42,4 +43,55 @@ export function salvarPadrinho(dados: PadrinhoEntrada, id?: number) {
   return id === undefined
     ? apiEnviar<Padrinho>('POST', '/api/padrinhos', dados)
     : apiEnviar<Padrinho>('PUT', `/api/padrinhos/${id}`, dados)
+}
+
+export type TotaisDoRelatorio = {
+  /** Valores como texto ("450.00") para não perder as casas decimais */
+  cobrado: string
+  pago: string
+  /** Notas a emitir, a vencer e atrasadas: o que a empresa ainda deve */
+  em_aberto: string
+  /** Cobranças canceladas: não contam como cobradas */
+  cancelado: string
+}
+
+export type CobrancaDoRelatorio = {
+  id: number
+  situacao: SituacaoCobranca
+  emissao_atrasada: boolean
+  valor: string
+  alunos: number
+  numero_nota: string | null
+  data_vencimento: string
+  dias_em_atraso: number
+  valor_pago: string | null
+  data_pagamento: string | null
+}
+
+export type MesDoRelatorio = TotaisDoRelatorio & {
+  /** Sempre o dia 1 do mês (AAAA-MM-01) */
+  mes: string
+  /** Mais de uma quando entrou aluno depois da nota emitida (cobrança complementar) */
+  cobrancas: CobrancaDoRelatorio[]
+}
+
+export type AlunoApadrinhado = {
+  aluno_id: number
+  nome: string
+  matricula_id: number
+  data_inicio: string
+  valor_mensalidade: string
+}
+
+/** O que foi cobrado e pago de uma empresa em cada mês e os alunos que ela apadrinha (RF32) */
+export type RelatorioDaEmpresa = {
+  empresa: { id: number; nome: string; ativo: boolean }
+  total: TotaisDoRelatorio
+  /** Do mês mais recente para o mais antigo; só meses com cobrança */
+  meses: MesDoRelatorio[]
+  alunos_apadrinhados: AlunoApadrinhado[]
+}
+
+export function consultarRelatorioDaEmpresa(id: number, signal?: AbortSignal) {
+  return apiGet<RelatorioDaEmpresa>(`/api/padrinhos/${id}/relatorio`, signal)
 }

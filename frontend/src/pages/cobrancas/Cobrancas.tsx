@@ -1,5 +1,6 @@
 import { CalendarDays, ChevronLeft, ChevronRight, FileText, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router'
 
 import {
   listarCobrancas,
@@ -201,6 +202,11 @@ export default function Cobrancas() {
             ))}
           </select>
         )}
+        {empresa && (
+          <Link to={`/cobrancas/empresa/${empresa}`} className="botao botao-texto">
+            Relatório da empresa
+          </Link>
+        )}
       </div>
 
       {lista !== null && contagem.a_emitir > 0 && (
@@ -289,7 +295,7 @@ export default function Cobrancas() {
                     >
                       <Monograma nome={c.padrinho.nome} apagado={!c.padrinho.ativo} />
                       <span className="linha-principal">
-                        <span className="linha-titulo">
+                        <span className="linha-titulo linha-titulo-quebra">
                           {c.padrinho.nome}
                           {c.emissao_atrasada && (
                             <span className="etiqueta etiqueta-atrasada">Emissão atrasada</span>
