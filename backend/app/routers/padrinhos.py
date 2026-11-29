@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, status
@@ -5,11 +6,30 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core import tempo
 from app.core.acesso import LOGADO, PODE_EDITAR
+from app.core.empresas import cobrancas_da_empresa
 from app.db.session import get_db
-from app.models import Matricula, Padrinho, SituacaoMatricula
+from app.models import (
+    Aluno,
+    Matricula,
+    Padrinho,
+    SituacaoCobranca,
+    SituacaoMatricula,
+    StatusCobranca,
+    emissao_atrasada,
+    situacao_da_cobranca,
+)
 from app.schemas.comum import ID_MAXIMO, termo_de_busca
 from app.schemas.padrinho import PadrinhoEntrada, PadrinhoLeitura
+from app.schemas.relatorio_empresa import (
+    AlunoApadrinhado,
+    CobrancaDoRelatorio,
+    EmpresaDoRelatorio,
+    MesDoRelatorio,
+    RelatorioDaEmpresa,
+    TotaisDoRelatorio,
+)
 
 # Todas as rotas exigem login. As que alteram dados exigem perfil de operador ou administrador
 router = APIRouter(prefix="/padrinhos", tags=["padrinhos"], dependencies=[LOGADO])
@@ -113,6 +133,91 @@ def cadastrar(dados: PadrinhoEntrada, db: Banco) -> PadrinhoLeitura:
 @router.get("/{padrinho_id}", response_model=PadrinhoLeitura)
 def consultar(padrinho_id: PadrinhoId, db: Banco) -> PadrinhoLeitura:
     return com_alunos_apadrinhados(db, [busca_padrinho(db, padrinho_id)])[0]
+
+
+ZERO = Decimal("0.00")
+EM_ABERTO = (StatusCobranca.A_EMITIR, StatusCobranca.EMITIDA)
+
+
+def totais(cobrancas) -> TotaisDoRelatorio:
+    """Cobrado, pago, em aberto e cancelado de um conjunto de cobranças da empresa."""
+    cobrado = pago = em_aberto = cancelado = ZERO
+    for item in cobrancas:
+        cobranca = item.cobranca
+        if cobranca.status == StatusCobranca.CANCELADA:
+            cancelado += cobranca.valor
+            continue
+        cobrado += cobranca.valor
+        pago += item.valor_pago or ZERO
+        if cobranca.status in EM_ABERTO:
+            em_aberto += cobranca.valor
+    return TotaisDoRelatorio(cobrado=cobrado, pago=pago, em_aberto=em_aberto, cancelado=cancelado)
+
+
+@router.get("/{padrinho_id}/relatorio", response_model=RelatorioDaEmpresa)
+def relatorio(padrinho_id: PadrinhoId, db: Banco) -> RelatorioDaEmpresa:
+    """O que foi cobrado e pago da empresa em cada mês e os alunos que ela apadrinha (RF32).
+
+    Só leitura, para qualquer perfil logado (os mesmos que já veem as cobranças). Traz o nome dos
+    alunos e os valores, sem contato, CNPJ nem outros dados pessoais (RN14). Vale também para
+    a empresa inativa: o histórico continua consultável.
+    """
+    padrinho = busca_padrinho(db, padrinho_id)
+    hoje = tempo.hoje()
+    itens = cobrancas_da_empresa(db, padrinho.id)
+
+    por_mes: dict = {}
+    for item in itens:
+        por_mes.setdefault(item.cobranca.competencia, []).append(item)
+
+    meses = []
+    for competencia, do_mes in por_mes.items():
+        linhas = []
+        for item in do_mes:
+            cobranca = item.cobranca
+            situacao = situacao_da_cobranca(cobranca.status, cobranca.data_vencimento, hoje)
+            atrasada = situacao == SituacaoCobranca.ATRASADA
+            linhas.append(
+                CobrancaDoRelatorio(
+                    id=cobranca.id,
+                    situacao=situacao,
+                    emissao_atrasada=emissao_atrasada(
+                        cobranca.status, cobranca.limite_emissao, hoje
+                    ),
+                    valor=cobranca.valor,
+                    alunos=item.alunos,
+                    numero_nota=cobranca.numero_nota,
+                    data_vencimento=cobranca.data_vencimento,
+                    dias_em_atraso=(hoje - cobranca.data_vencimento).days if atrasada else 0,
+                    valor_pago=item.valor_pago,
+                    data_pagamento=item.data_pagamento,
+                )
+            )
+        meses.append(
+            MesDoRelatorio(**totais(do_mes).model_dump(), mes=competencia, cobrancas=linhas)
+        )
+
+    apadrinhados = db.execute(
+        select(Matricula, Aluno)
+        .join(Aluno, Matricula.aluno_id == Aluno.id)
+        .where(Matricula.padrinho_id == padrinho.id, Matricula.situacao == SituacaoMatricula.ATIVA)
+        .order_by(Aluno.nome, Matricula.id)
+    )
+    return RelatorioDaEmpresa(
+        empresa=EmpresaDoRelatorio(id=padrinho.id, nome=padrinho.nome, ativo=padrinho.ativo),
+        total=totais(itens),
+        meses=meses,
+        alunos_apadrinhados=[
+            AlunoApadrinhado(
+                aluno_id=aluno.id,
+                nome=aluno.nome,
+                matricula_id=matricula.id,
+                data_inicio=matricula.data_inicio,
+                valor_mensalidade=matricula.valor_mensalidade,
+            )
+            for matricula, aluno in apadrinhados
+        ],
+    )
 
 
 @router.put("/{padrinho_id}", response_model=PadrinhoLeitura, dependencies=[PODE_EDITAR])

@@ -1,8 +1,9 @@
 """Resumo do mês na tela inicial (RF23): recebido, em atraso, despesas e saldo.
 
-Os números não têm conta própria: são os do caixa do mês e os do painel de pendências. Por isso
-os testes comparam o resumo com essas duas telas. Os cenários reaproveitam os ajudantes dos testes
-do caixa e das pendências (tudo roda "em 15 de dezembro de 2026").
+Os números não têm conta própria: são os do caixa do mês, os do painel de pendências e os da tela
+de cobrança das empresas (RF32). Por isso os testes comparam o resumo com essas telas. Os cenários
+reaproveitam os ajudantes dos testes do caixa e das pendências (tudo roda "em 15 de dezembro de
+2026").
 """
 
 from datetime import date
@@ -14,6 +15,7 @@ from sqlalchemy import event
 from app.core import tempo
 from app.db.session import engine
 from app.models import Perfil
+from tests import test_cobrancas as cobrancas
 from tests import test_pendencias as pend
 from tests.test_caixa import (
     MOTIVO,
@@ -24,6 +26,17 @@ from tests.test_caixa import (
     lancar_receita,
     mensalidade_paga,
 )
+
+SEM_EMPRESAS = {
+    "a_receber": "0.00",
+    "cobrancas_em_aberto": 0,
+    "a_emitir": "0.00",
+    "notas_a_emitir": 0,
+    "notas_fora_do_prazo": 0,
+    "em_atraso": "0.00",
+    "cobrancas_em_atraso": 0,
+    "empresas_em_atraso": 0,
+}
 
 
 def resumo(cliente) -> dict:
@@ -84,6 +97,7 @@ def test_sem_nenhum_movimento_o_resumo_zera_tudo(api):
         "recebido": {"total": "0.00", "quantidade": 0},
         "em_atraso": {"total": "0.00", "mensalidades": 0, "alunos": 0, "responsaveis": 0},
         "despesas": {"total": "0.00", "quantidade": 0},
+        "empresas": SEM_EMPRESAS,
         "saldo": "0.00",
     }
 
@@ -164,6 +178,11 @@ def test_o_saldo_e_recebido_menos_despesas(api, cenario):
     assert Decimal(dados["saldo"]) == esperado
 
 
+def test_uma_cobranca_paga_nao_deixa_nada_a_receber_das_empresas(api, cenario):
+    """No cenário a empresa já pagou: o dinheiro está no recebido, não no a receber."""
+    assert resumo(api)["empresas"] == SEM_EMPRESAS
+
+
 def test_os_numeros_continuam_iguais_aos_das_telas_depois_de_mudar_o_cenario(api, cenario):
     """Cancelar, pagar e registrar mexem nos três lugares ao mesmo tempo, sempre juntos."""
     despesa = lancar_despesa(api, valor="500.00", data="2026-12-12")
@@ -179,6 +198,187 @@ def test_os_numeros_continuam_iguais_aos_das_telas_depois_de_mudar_o_cenario(api
     assert dados["despesas"] == do_caixa["saidas"]
     assert dados["saldo"] == do_caixa["saldo"]
     assert dados["em_atraso"]["total"] == painel["total_em_aberto"] == "510.00"
+
+
+# ---------- As empresas padrinhas (RF32) ----------
+
+
+def empresa_com_alunos(api, novo_aluno, nome="Sartori Serviços", alunos=2, mes="2026-11", **extra):
+    """A empresa apadrinha `alunos` alunos de R$ 150,00 e a cobrança do mês é gerada."""
+    padrinho = cobrancas.novo_padrinho(api, nome, **extra)
+    for i in range(alunos):
+        cobrancas.apadrinhar(api, novo_aluno(f"{nome} aluno {i}"), padrinho)
+    cobrancas.gerar(api, mes)
+    [cobranca] = cobrancas.cobrancas(api, padrinho_id=padrinho["id"], mes=mes)
+    return cobranca
+
+
+def test_nota_ainda_nao_emitida_conta_como_a_receber_e_a_emitir(api, novo_aluno):
+    empresa_com_alunos(api, novo_aluno)
+
+    assert resumo(api)["empresas"] == SEM_EMPRESAS | {
+        "a_receber": "300.00",
+        "cobrancas_em_aberto": 1,
+        "a_emitir": "300.00",
+        "notas_a_emitir": 1,
+    }
+
+
+def test_nota_passada_do_prazo_da_empresa_conta_como_fora_do_prazo(api, novo_aluno):
+    empresa_com_alunos(api, novo_aluno, emitir_ate_dia=10)
+
+    dados = resumo(api)["empresas"]
+
+    assert (dados["notas_a_emitir"], dados["notas_fora_do_prazo"]) == (1, 1)
+
+
+def test_empresa_sem_prazo_de_emissao_nunca_fica_fora_do_prazo(api, novo_aluno):
+    empresa_com_alunos(api, novo_aluno)
+
+    assert resumo(api)["empresas"]["notas_fora_do_prazo"] == 0
+
+
+def test_nota_emitida_a_vencer_so_conta_como_a_receber(api, novo_aluno):
+    cobranca = empresa_com_alunos(api, novo_aluno)
+    resposta = cobrancas.emitir(api, cobranca["id"], emissao="2026-12-01", vencimento="2026-12-25")
+    assert resposta.status_code == 200, resposta.text
+
+    assert resumo(api)["empresas"] == SEM_EMPRESAS | {
+        "a_receber": "300.00",
+        "cobrancas_em_aberto": 1,
+    }
+
+
+def test_nota_emitida_depois_do_vencimento_esta_em_atraso(api, novo_aluno):
+    cobranca = empresa_com_alunos(api, novo_aluno)
+    assert cobrancas.emitir(api, cobranca["id"]).status_code == 200  # vence em 25/11
+
+    assert resumo(api)["empresas"] == SEM_EMPRESAS | {
+        "a_receber": "300.00",
+        "cobrancas_em_aberto": 1,
+        "em_atraso": "300.00",
+        "cobrancas_em_atraso": 1,
+        "empresas_em_atraso": 1,
+    }
+
+
+@pytest.mark.parametrize(("vencimento", "atrasada"), [("2026-12-15", False), ("2026-12-14", True)])
+def test_no_dia_do_vencimento_a_nota_ainda_nao_esta_atrasada(api, novo_aluno, vencimento, atrasada):
+    """RN07: só atrasa a partir do dia seguinte ao vencimento."""
+    cobranca = empresa_com_alunos(api, novo_aluno)
+    resposta = cobrancas.emitir(api, cobranca["id"], emissao="2026-12-01", vencimento=vencimento)
+    assert resposta.status_code == 200, resposta.text
+
+    assert resumo(api)["empresas"]["cobrancas_em_atraso"] == int(atrasada)
+
+
+def test_paga_e_cancelada_nao_ficam_a_receber(api, novo_aluno):
+    paga = empresa_com_alunos(api, novo_aluno, "Empresa Paga")
+    cancelada = empresa_com_alunos(api, novo_aluno, "Empresa Cancelada")
+    cobrancas.emitir(api, paga["id"])
+    assert cobrancas.pagar(api, paga["id"], valor_pago="300.00").status_code == 201
+    resposta = api.patch(f"/api/cobrancas/{cancelada['id']}/cancelar", json={"motivo": MOTIVO})
+    assert resposta.status_code == 200, resposta.text
+
+    assert resumo(api)["empresas"] == SEM_EMPRESAS
+
+
+def test_pagamento_cancelado_volta_a_cobranca_ao_a_receber(api, novo_aluno):
+    cobranca = empresa_com_alunos(api, novo_aluno)
+    cobrancas.emitir(api, cobranca["id"])
+    cobrancas.pagar(api, cobranca["id"], valor_pago="300.00")
+    assert resumo(api)["empresas"]["a_receber"] == "0.00"
+
+    api.patch(f"/api/cobrancas/{cobranca['id']}/pagamento/cancelar", json={"motivo": MOTIVO})
+
+    # Volta a ser uma nota emitida e vencida
+    dados = resumo(api)["empresas"]
+    assert (dados["a_receber"], dados["em_atraso"]) == ("300.00", "300.00")
+
+
+def test_duas_cobrancas_da_mesma_empresa_contam_uma_empresa_em_atraso(api, novo_aluno):
+    padrinho = cobrancas.novo_padrinho(api)
+    cobrancas.apadrinhar(api, novo_aluno("Bruno Dias"), padrinho)
+    for mes, emissao, vencimento in (
+        ("2026-10", "2026-10-03", "2026-10-25"),
+        ("2026-11", "2026-11-03", "2026-11-25"),
+    ):
+        cobrancas.gerar(api, mes)
+        [cobranca] = cobrancas.cobrancas(api, mes=mes)
+        resposta = cobrancas.emitir(
+            api, cobranca["id"], numero=f"NF-{mes}", emissao=emissao, vencimento=vencimento
+        )
+        assert resposta.status_code == 200, resposta.text
+
+    dados = resumo(api)["empresas"]
+
+    assert (dados["cobrancas_em_atraso"], dados["empresas_em_atraso"]) == (2, 1)
+    assert dados["em_atraso"] == "300.00"
+
+
+def test_empresas_diferentes_contam_cada_uma(api, novo_aluno):
+    for nome in ("Empresa A", "Empresa B"):
+        cobranca = empresa_com_alunos(api, novo_aluno, nome)
+        cobrancas.emitir(api, cobranca["id"], numero=f"NF-{nome[-1]}")
+
+    dados = resumo(api)["empresas"]
+
+    assert (dados["cobrancas_em_atraso"], dados["empresas_em_atraso"]) == (2, 2)
+
+
+def test_a_cobranca_complementar_soma_a_parte(api, novo_aluno):
+    primeira = empresa_com_alunos(api, novo_aluno, alunos=2)
+    cobrancas.emitir(api, primeira["id"], emissao="2026-12-01", vencimento="2026-12-25")
+    cobrancas.apadrinhar(api, novo_aluno("Aluno Novo"), {"id": primeira["padrinho"]["id"]})
+    cobrancas.gerar(api, "2026-11")
+
+    dados = resumo(api)["empresas"]
+
+    assert (dados["a_receber"], dados["cobrancas_em_aberto"]) == ("450.00", 2)
+    assert (dados["a_emitir"], dados["notas_a_emitir"]) == ("150.00", 1)
+
+
+def test_empresas_batem_com_a_lista_de_cobrancas(api, novo_aluno):
+    """Mesma conta da tela de cobrança: o resumo soma o que a lista mostra."""
+    a_emitir = empresa_com_alunos(api, novo_aluno, "Empresa A", emitir_ate_dia=10)
+    vencendo = empresa_com_alunos(api, novo_aluno, "Empresa B", alunos=3)
+    atrasada = empresa_com_alunos(api, novo_aluno, "Empresa C", alunos=1)
+    cobrancas.emitir(
+        api, vencendo["id"], numero="NF-B", emissao="2026-12-01", vencimento="2026-12-20"
+    )
+    cobrancas.emitir(api, atrasada["id"], numero="NF-C")
+    assert a_emitir
+
+    dados = resumo(api)["empresas"]
+
+    def soma(situacao: str) -> Decimal:
+        return sum(
+            (Decimal(c["valor"]) for c in cobrancas.cobrancas(api, situacao=situacao)),
+            Decimal("0.00"),
+        )
+
+    assert Decimal(dados["a_emitir"]) == soma("a_emitir")
+    assert Decimal(dados["em_atraso"]) == soma("atrasada")
+    assert Decimal(dados["a_receber"]) == soma("a_emitir") + soma("a_vencer") + soma("atrasada")
+
+
+def test_os_apadrinhados_nao_entram_no_atraso_dos_responsaveis_mas_sim_no_das_empresas(
+    api, novo_aluno
+):
+    cobranca = empresa_com_alunos(api, novo_aluno)
+    cobrancas.emitir(api, cobranca["id"])
+
+    dados = resumo(api)
+
+    assert dados["em_atraso"]["total"] == "0.00"
+    assert dados["empresas"]["em_atraso"] == "300.00"
+
+
+@pytest.mark.parametrize("perfil", list(Perfil))
+def test_todos_os_perfis_veem_as_empresas(api, api_como, novo_aluno, perfil):
+    empresa_com_alunos(api, novo_aluno)
+
+    assert resumo(api_como(perfil))["empresas"]["a_receber"] == "300.00"
 
 
 # ---------- Em atraso ----------
@@ -315,7 +515,8 @@ def test_o_resumo_ignora_parametros_de_mes(api, cenario):
 def test_a_resposta_so_traz_totais_sem_dados_pessoais(api, cenario):
     dados = resumo(api)
 
-    assert set(dados) == {"mes", "recebido", "em_atraso", "despesas", "saldo"}
+    assert set(dados) == {"mes", "recebido", "em_atraso", "despesas", "empresas", "saldo"}
+    assert set(dados["empresas"]) == set(SEM_EMPRESAS)
     assert set(dados["em_atraso"]) == {"total", "mensalidades", "alunos", "responsaveis"}
     texto = str(dados)
     for proibido in (
@@ -361,7 +562,7 @@ def contar_consultas(api) -> int:
     return total
 
 
-def test_o_numero_de_consultas_nao_depende_do_que_foi_lancado(api):
+def test_o_numero_de_consultas_nao_depende_do_que_foi_lancado(api, novo_aluno):
     pend.aluno_em_atraso(api, "Aluno 00", inicio="2026-09-01")
     pend.gerar(api, "2026-10")
     lancar_despesa(api, valor="1.00", data="2026-12-02")
@@ -371,6 +572,7 @@ def test_o_numero_de_consultas_nao_depende_do_que_foi_lancado(api):
         pend.aluno_em_atraso(api, f"Aluno {i:02d}", inicio="2026-09-01")
         lancar_despesa(api, valor="1.00", data="2026-12-03", descricao=f"Despesa {i}")
         lancar_receita(api, valor="2.00", data="2026-12-04", origem=f"Origem {i}")
+        empresa_com_alunos(api, novo_aluno, f"Empresa {i}", alunos=2)
     pend.gerar(api, "2026-10", "2026-11")
     com_muito = contar_consultas(api)
 
