@@ -2972,3 +2972,259 @@ fieldset.gaveta-conteudo {
     margin-left: 0;
   }
 }
+
+/* ===== Fechamento de contas (RF33) ===== */
+.aguardando {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--laranja);
+  border-radius: var(--raio);
+  background: var(--laranja-suave);
+}
+
+.aguardando h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #8a4510;
+}
+
+.aguardando ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aguardando-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.aguardando-item p {
+  margin: 0;
+  min-width: 0;
+}
+
+.aguardando-ja {
+  color: var(--tinta-suave);
+}
+
+.aguardando-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fechamento {
+  margin: 0 0 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+}
+
+.fechamento > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.fechamento h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--marinho);
+}
+
+.livro dl {
+  margin: 0;
+}
+
+.livro-periodo {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  color: var(--tinta-suave);
+}
+
+.livro-linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.livro-linha dt {
+  min-width: 0;
+}
+
+.livro-linha dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.livro-total dt,
+.livro-total dd {
+  font-weight: 700;
+  color: var(--marinho);
+}
+
+.livro-contas {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--realce);
+  list-style: none;
+  font-size: 14px;
+}
+
+.livro-contas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.livro-contas li span:last-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.livro-resultado {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+
+.livro-resultado svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.livro-confere {
+  background: var(--agua-suave);
+  color: var(--agua);
+}
+
+.livro-diferenca {
+  background: var(--erro-suave);
+  color: var(--erro);
+}
+
+.historico > li {
+  padding: 0;
+}
+
+.historico summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.historico summary:focus-visible {
+  outline: 3px solid var(--laranja);
+  outline-offset: -2px;
+}
+
+.historico-data {
+  font-weight: 600;
+}
+
+/* O valor e a etiqueta da diferença ficam juntos, no canto direito: no celular, a etiqueta vai
+   logo abaixo do valor, em vez de ficar sozinha no canto esquerdo */
+.historico-direita {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.historico-valor {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.historico-direita .etiqueta {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .historico-direita {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+
+.historico .livro {
+  padding: 0 16px 14px;
+}
+
+.saldos-informados > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.saldo-principal {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.saldo-detalhe {
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
+.saldo-valor {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.saldo-cancelado .saldo-valor,
+.saldo-cancelado strong {
+  color: var(--tinta-suave);
+  text-decoration: line-through;
+}
+
+@media (max-width: 480px) {
+  .saldos-informados > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .saldos-informados > li > :last-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .fechamento {
+    padding: 14px;
+  }
+
+  .livro-linha {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+}

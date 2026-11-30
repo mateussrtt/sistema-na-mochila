@@ -5,6 +5,7 @@ import {
   HandCoins,
   House,
   KeyRound,
+  Landmark,
   LogOut,
   Menu,
   ReceiptText,
@@ -34,6 +35,7 @@ const menu = [
   { to: '/despesas', rotulo: 'Despesas', Icone: TrendingDown },
   { to: '/receitas', rotulo: 'Receitas', Icone: HandCoins },
   { to: '/caixa', rotulo: 'Caixa', Icone: ChartNoAxesColumn },
+  { to: '/fechamento', rotulo: 'Fechamento de contas', Icone: Landmark },
   { to: '/previsao', rotulo: 'Previsão', Icone: CalendarRange },
 ]
 
