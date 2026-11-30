@@ -167,3 +167,33 @@ def saldo_por_mes(db: Session, de: date, ate: date) -> list[SaldoDoMes]:
         meses.append(Movimento(*parcelas).do_mes(mes))
         mes = tempo.mes_seguinte(mes)
     return meses
+
+
+def _parcelas_por_dia(db: Session, valor, data, cancelado_em, de: date, ate: date):
+    """Soma e conta os lançamentos de cada dia do intervalo, numa consulta só agrupada no banco.
+
+    Só voltam os dias que tiveram movimento: os outros ficam sem linha.
+    """
+    linhas = db.execute(
+        select(data, func.sum(valor), func.count())
+        .where(data >= de, data < ate, cancelado_em.is_(None))
+        .group_by(data)
+    ).all()
+    return {
+        dia: Parcela(Decimal(total).quantize(CENTAVO), quantidade)
+        for dia, total, quantidade in linhas
+    }
+
+
+def saldo_por_dia(db: Session, de: date, ate: date) -> dict[date, Movimento]:
+    """O movimento de cada dia de `de` (incluído) até `ate` (excluído), só dos dias com movimento.
+
+    São 4 consultas, uma por origem, não importa quantos dias nem lançamentos haja (RF33).
+    """
+    fontes = _fontes()
+    por_origem = {nome: _parcelas_por_dia(db, *fontes[nome], de, ate) for nome in _ORIGENS}
+    dias = sorted({dia for parcelas in por_origem.values() for dia in parcelas})
+    return {
+        dia: Movimento(*(por_origem[nome].get(dia, SEM_MOVIMENTO) for nome in _ORIGENS))
+        for dia in dias
+    }
