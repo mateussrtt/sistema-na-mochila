@@ -9,8 +9,8 @@ from decimal import Decimal
 import pytest
 from sqlalchemy import event
 
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.db.session import engine
-from app.models import Perfil
 from tests import test_cobrancas as cobrancas
 from tests.test_cobrancas import hoje_fixo  # noqa: F401 (fixture: todos os testes rodam em 5/11)
 
@@ -300,7 +300,7 @@ def test_sem_login_nao_acessa(sem_login):
     assert sem_login.get("/api/padrinhos/1/relatorio").status_code == 401
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_veem_o_relatorio(api, api_como, novo_aluno, padrinho, perfil):
     cobranca_do_mes(api, novo_aluno, padrinho)
 

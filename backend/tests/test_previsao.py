@@ -10,8 +10,8 @@ from decimal import Decimal
 import pytest
 
 from app.core import tempo
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.core.previsao import MatriculaPrevista, previsto_no_mes
-from app.models import Perfil
 from app.models.matricula import Bolsa
 from tests import test_cobrancas as cobrancas
 
@@ -388,7 +388,7 @@ def test_pagamento_de_outro_mes_nao_conta_no_recebido_de_novembro(api, matricula
 # ---------- Quem vê ----------
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_veem_a_previsao(api_como, perfil):
     assert api_como(perfil).get("/api/previsao").status_code == 200
 

@@ -3,13 +3,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.core.acesso import LOGADO
+from app.core.acesso import VE_FINANCEIRO
 from app.core.previsao import previsao_de_receita
 from app.db.session import get_db
 from app.schemas.previsao import PrevisaoLeitura, para_leitura
 
-# Só leitura: qualquer perfil logado vê a previsão
-router = APIRouter(prefix="/previsao", tags=["previsão"], dependencies=[LOGADO])
+# Só leitura: qualquer perfil do financeiro vê a previsão (a secretaria não)
+router = APIRouter(prefix="/previsao", tags=["previsão"], dependencies=[VE_FINANCEIRO])
 
 Banco = Annotated[Session, Depends(get_db)]
 

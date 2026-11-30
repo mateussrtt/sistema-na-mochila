@@ -7,6 +7,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.core import tempo
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.models import ContaBancaria, Perfil, Usuario
 from app.routers import contas_bancarias as rota_contas
 
@@ -301,7 +302,7 @@ def test_sem_login_nao_acessa_nada(sem_login):
     assert sem_login.put("/api/contas-bancarias/1", json=corpo()).status_code == 401
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_consultam(api, api_como, perfil):
     criada = criar(api)
     cliente = api_como(perfil)

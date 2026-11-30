@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from sqlalchemy.orm import Session
 
 from app.core import tempo
-from app.core.acesso import LOGADO
+from app.core.acesso import VE_FINANCEIRO
 from app.core.fluxo import fluxo_do_mes
 from app.core.periodo import ANTIGO_DEMAIS, NO_FUTURO, caixa_do_periodo, erro_do_periodo
 from app.db.session import get_db
@@ -14,8 +14,8 @@ from app.routers.mensalidades import mes_do_filtro
 from app.schemas.caixa import CaixaLeitura, PeriodoLeitura, para_leitura, periodo_para_leitura
 from app.schemas.mensalidade import MENSAGEM_DO_MES, PRIMEIRO_MES_ACEITO, primeiro_dia_do_mes
 
-# Só leitura: qualquer perfil logado vê o caixa. Não há nada para alterar aqui
-router = APIRouter(prefix="/caixa", tags=["caixa"], dependencies=[LOGADO])
+# Só leitura: qualquer perfil do financeiro vê o caixa (a secretaria não). Nada se altera aqui
+router = APIRouter(prefix="/caixa", tags=["caixa"], dependencies=[VE_FINANCEIRO])
 
 Banco = Annotated[Session, Depends(get_db)]
 

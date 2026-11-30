@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core import lancamentos, tempo
-from app.core.acesso import LOGADO, PODE_EDITAR, SO_ADMIN, UsuarioLogado
+from app.core.acesso import PODE_EDITAR, SO_ADMIN, VE_FINANCEIRO, UsuarioLogado
 from app.db.session import get_db
 from app.models import CategoriaReceita, Receita
 from app.routers.mensalidades import mes_do_filtro
@@ -19,9 +19,10 @@ from app.schemas.receita import (
     ReceitaLeitura,
 )
 
-# Todas as rotas exigem login. Registrar receita exige perfil de operador ou administrador;
+# Todas as rotas exigem login num perfil do financeiro: a secretaria não entra aqui.
+# Registrar receita exige perfil de operador ou administrador;
 # cancelar e corrigir, só administrador (RN13)
-router = APIRouter(prefix="/receitas", tags=["receitas"], dependencies=[LOGADO])
+router = APIRouter(prefix="/receitas", tags=["receitas"], dependencies=[VE_FINANCEIRO])
 
 Banco = Annotated[Session, Depends(get_db)]
 

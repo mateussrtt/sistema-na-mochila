@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import tempo
-from app.core.acesso import LOGADO
+from app.core.acesso import VE_FINANCEIRO
 from app.db.session import get_db
 from app.models import Aluno, Matricula, Mensalidade, Responsavel, aluno_responsavel, esta_atrasada
 from app.routers.mensalidades import mes_do_filtro
@@ -19,8 +19,8 @@ from app.schemas.pendencia import (
     ResumoDePendencias,
 )
 
-# Só leitura, aberta a qualquer perfil logado (UC02)
-router = APIRouter(prefix="/pendencias", tags=["pendências"], dependencies=[LOGADO])
+# Só leitura, aberta a qualquer perfil do financeiro (UC02). A secretaria não vê
+router = APIRouter(prefix="/pendencias", tags=["pendências"], dependencies=[VE_FINANCEIRO])
 
 Banco = Annotated[Session, Depends(get_db)]
 

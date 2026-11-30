@@ -5,13 +5,13 @@ from fastapi import APIRouter, Depends, HTTPException, Path, status
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.acesso import LOGADO, PODE_EDITAR
+from app.core.acesso import LOGADO, PODE_CADASTRAR
 from app.db.session import get_db
 from app.models import Aluno, Matricula, Responsavel, SituacaoMatricula
 from app.schemas.aluno import AlunoEntrada, AlunoLeitura
 from app.schemas.comum import ID_MAXIMO, termo_de_busca
 
-# Todas as rotas exigem login. As que alteram dados exigem perfil de operador ou administrador
+# Todas as rotas exigem login. As que alteram dados exigem operador, administrador ou secretaria
 router = APIRouter(prefix="/alunos", tags=["alunos"], dependencies=[LOGADO])
 
 Banco = Annotated[Session, Depends(get_db)]
@@ -72,7 +72,10 @@ def listar(
 
 
 @router.post(
-    "", response_model=AlunoLeitura, status_code=status.HTTP_201_CREATED, dependencies=[PODE_EDITAR]
+    "",
+    response_model=AlunoLeitura,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[PODE_CADASTRAR],
 )
 def cadastrar(dados: AlunoEntrada, db: Banco) -> Aluno:
     aluno = Aluno(**dados.model_dump(exclude={"responsavel_ids"}))
@@ -87,7 +90,7 @@ def consultar(aluno_id: AlunoId, db: Banco) -> Aluno:
     return busca_aluno(db, aluno_id)
 
 
-@router.put("/{aluno_id}", response_model=AlunoLeitura, dependencies=[PODE_EDITAR])
+@router.put("/{aluno_id}", response_model=AlunoLeitura, dependencies=[PODE_CADASTRAR])
 def editar(aluno_id: AlunoId, dados: AlunoEntrada, db: Banco) -> Aluno:
     """Edita o aluno. Para inativar ou reativar, envie "ativo": false ou true.
 

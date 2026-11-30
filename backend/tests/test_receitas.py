@@ -7,6 +7,7 @@ from sqlalchemy import event, select
 from sqlalchemy.exc import IntegrityError
 
 from app.core import tempo
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.db.session import engine
 from app.models import Perfil, Receita
 
@@ -677,7 +678,7 @@ def test_token_invalido_nao_acessa(sem_login):
     assert resposta.status_code == 401
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_consultam(api, api_como, kits, perfil):
     criada = criar(api, kits)
     cliente = api_como(perfil)

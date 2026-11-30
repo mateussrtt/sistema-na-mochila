@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.core import lancamentos
-from app.core.acesso import LOGADO, PODE_EDITAR, SO_ADMIN, UsuarioLogado
+from app.core.acesso import PODE_EDITAR, SO_ADMIN, VE_FINANCEIRO, UsuarioLogado
 from app.db.session import get_db
 from app.models import ContaBancaria, SaldoBancario
 from app.schemas.cancelamento import cancelamento_de
@@ -16,9 +16,12 @@ from app.schemas.comum import ID_MAXIMO
 from app.schemas.conta import ContaLeitura, SaldoEntrada, SaldoLeitura
 from app.schemas.mensalidade import MotivoEntrada
 
-# Todas as rotas exigem login. Informar o saldo exige operador ou administrador; cancelar, só o
+# Todas as rotas exigem login num perfil do financeiro: a secretaria não entra aqui.
+# Informar o saldo exige operador ou administrador; cancelar, só o
 # administrador (RN13). O saldo informado não é um lançamento: não entra no caixa (RF33)
-router = APIRouter(prefix="/saldos-bancarios", tags=["saldos bancários"], dependencies=[LOGADO])
+router = APIRouter(
+    prefix="/saldos-bancarios", tags=["saldos bancários"], dependencies=[VE_FINANCEIRO]
+)
 
 Banco = Annotated[Session, Depends(get_db)]
 

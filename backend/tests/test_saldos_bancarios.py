@@ -12,6 +12,7 @@ from sqlalchemy import event, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.core import tempo
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.db.session import engine
 from app.models import Perfil, SaldoBancario, Usuario
 from app.routers import saldos_bancarios as rota_saldos
@@ -528,7 +529,7 @@ def test_cada_operador_informa_a_conta_que_acompanha(api, api_como):
     assert {s["conta"]["nome"] for s in listar(api)} == {"Conta principal", "Conta de mensalidades"}
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_veem_a_lista(api, api_como, perfil):
     criar(api)
 

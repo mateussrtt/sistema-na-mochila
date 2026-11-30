@@ -5,7 +5,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, contains_eager, joinedload
 
-from app.core.acesso import LOGADO, PODE_EDITAR
+from app.core.acesso import LOGADO, PODE_CADASTRAR
 from app.db.session import get_db
 from app.models import Aluno, Bolsa, Matricula, Padrinho, SituacaoMatricula
 from app.schemas.matricula import (
@@ -15,7 +15,7 @@ from app.schemas.matricula import (
     MatriculaLeitura,
 )
 
-# Todas as rotas exigem login. As que alteram dados exigem perfil de operador ou administrador
+# Todas as rotas exigem login. As que alteram dados exigem operador, administrador ou secretaria
 router = APIRouter(prefix="/matriculas", tags=["matrículas"], dependencies=[LOGADO])
 
 Banco = Annotated[Session, Depends(get_db)]
@@ -118,7 +118,7 @@ def listar(
     "",
     response_model=MatriculaLeitura,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[PODE_EDITAR],
+    dependencies=[PODE_CADASTRAR],
 )
 def matricular(dados: MatriculaEntrada, db: Banco) -> Matricula:
     aluno = db.get(Aluno, dados.aluno_id)
@@ -158,7 +158,7 @@ def consultar(matricula_id: MatriculaId, db: Banco) -> Matricula:
 
 
 @router.patch(
-    "/{matricula_id}/encerrar", response_model=MatriculaLeitura, dependencies=[PODE_EDITAR]
+    "/{matricula_id}/encerrar", response_model=MatriculaLeitura, dependencies=[PODE_CADASTRAR]
 )
 def encerrar(matricula_id: MatriculaId, dados: MatriculaEncerramento, db: Banco) -> Matricula:
     """Encerra a matrícula. Nada é apagado: o histórico financeiro continua."""

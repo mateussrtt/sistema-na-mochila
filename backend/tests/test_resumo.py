@@ -13,8 +13,8 @@ import pytest
 from sqlalchemy import event
 
 from app.core import tempo
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.db.session import engine
-from app.models import Perfil
 from tests import test_cobrancas as cobrancas
 from tests import test_pendencias as pend
 from tests.test_caixa import (
@@ -374,7 +374,7 @@ def test_os_apadrinhados_nao_entram_no_atraso_dos_responsaveis_mas_sim_no_das_em
     assert dados["empresas"]["em_atraso"] == "300.00"
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_veem_as_empresas(api, api_como, novo_aluno, perfil):
     empresa_com_alunos(api, novo_aluno)
 
@@ -490,7 +490,7 @@ def test_sem_login_nao_acessa(sem_login):
     assert sem_login.get("/api/resumo", headers={"Authorization": "Bearer x"}).status_code == 401
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_veem_o_resumo(api, api_como, devedores, perfil):
     lancar_despesa(api, valor="10.00", data="2026-12-02")
 

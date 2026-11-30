@@ -11,9 +11,10 @@ import pytest
 from sqlalchemy import event, select
 
 from app.core import tempo
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.core.saldo import calcular_saldo, somar
 from app.db.session import engine
-from app.models import Despesa, Pagamento, PagamentoCobranca, Perfil, Receita
+from app.models import Despesa, Pagamento, PagamentoCobranca, Receita
 from tests import test_cobrancas as cobrancas
 
 HOJE = date(2026, 12, 15)
@@ -606,7 +607,7 @@ def test_sem_login_nao_acessa(sem_login):
     assert sem_login.get("/api/caixa", headers={"Authorization": "Bearer x"}).status_code == 401
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_veem_o_caixa(api, api_como, perfil):
     lancar_despesa(api, valor="10.00")
     assert caixa(api_como(perfil))["saidas"]["total"] == "10.00"
