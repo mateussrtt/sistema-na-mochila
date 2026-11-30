@@ -26,24 +26,25 @@ import Aviso from './Aviso'
 import Gaveta from './Gaveta'
 import Monograma from './Monograma'
 
+// `financeiro`: a tela mexe com dinheiro, e a secretaria não a vê no menu
 const menu = [
-  { to: '/', rotulo: 'Início', Icone: House },
-  { to: '/alunos', rotulo: 'Alunos', Icone: Users },
-  { to: '/mensalidades', rotulo: 'Mensalidades', Icone: ReceiptText },
-  { to: '/pendencias', rotulo: 'Pendências', Icone: TriangleAlert },
-  { to: '/cobrancas', rotulo: 'Cobrança de padrinhos', Icone: Building2 },
-  { to: '/despesas', rotulo: 'Despesas', Icone: TrendingDown },
-  { to: '/receitas', rotulo: 'Receitas', Icone: HandCoins },
-  { to: '/caixa', rotulo: 'Caixa', Icone: ChartNoAxesColumn },
-  { to: '/fechamento', rotulo: 'Fechamento de contas', Icone: Landmark },
-  { to: '/previsao', rotulo: 'Previsão', Icone: CalendarRange },
+  { to: '/', rotulo: 'Início', Icone: House, financeiro: false },
+  { to: '/alunos', rotulo: 'Alunos', Icone: Users, financeiro: false },
+  { to: '/mensalidades', rotulo: 'Mensalidades', Icone: ReceiptText, financeiro: true },
+  { to: '/pendencias', rotulo: 'Pendências', Icone: TriangleAlert, financeiro: true },
+  { to: '/cobrancas', rotulo: 'Cobrança de padrinhos', Icone: Building2, financeiro: true },
+  { to: '/despesas', rotulo: 'Despesas', Icone: TrendingDown, financeiro: true },
+  { to: '/receitas', rotulo: 'Receitas', Icone: HandCoins, financeiro: true },
+  { to: '/caixa', rotulo: 'Caixa', Icone: ChartNoAxesColumn, financeiro: true },
+  { to: '/fechamento', rotulo: 'Fechamento de contas', Icone: Landmark, financeiro: true },
+  { to: '/previsao', rotulo: 'Previsão', Icone: CalendarRange, financeiro: true },
 ]
 
 export default function Layout() {
   const [menuAberto, setMenuAberto] = useState(false)
   const [trocandoSenha, setTrocandoSenha] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
-  const { usuario, ehAdmin, sair } = useSessao()
+  const { usuario, ehAdmin, veFinanceiro, sair } = useSessao()
   const fecharAviso = useCallback(() => setAviso(null), [])
 
   return (
@@ -54,7 +55,7 @@ export default function Layout() {
             <img className="marca-selo" src={logo} alt="" width={48} height={48} />
             <span className="marca-texto">
               <strong>Na Mochila</strong>
-              <span>Gestão financeira</span>
+              <span>{veFinanceiro ? 'Gestão financeira' : 'Cadastros'}</span>
             </span>
           </NavLink>
           <button
@@ -70,12 +71,14 @@ export default function Layout() {
         </div>
 
         <nav id="menu-principal" className="menu" aria-label="Menu principal">
-          {menu.map(({ to, rotulo, Icone }) => (
-            <NavLink key={to} to={to} end={to === '/'} onClick={() => setMenuAberto(false)}>
-              <Icone size={19} strokeWidth={1.8} aria-hidden="true" />
-              {rotulo}
-            </NavLink>
-          ))}
+          {menu
+            .filter((item) => veFinanceiro || !item.financeiro)
+            .map(({ to, rotulo, Icone }) => (
+              <NavLink key={to} to={to} end={to === '/'} onClick={() => setMenuAberto(false)}>
+                <Icone size={19} strokeWidth={1.8} aria-hidden="true" />
+                {rotulo}
+              </NavLink>
+            ))}
           {ehAdmin && (
             <>
               <p className="menu-secao">Administração</p>

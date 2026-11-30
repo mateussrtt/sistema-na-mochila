@@ -20,6 +20,7 @@ import Previsao from './pages/previsao/Previsao'
 import Receitas from './pages/receitas/Receitas'
 import Usuarios from './pages/usuarios/Usuarios'
 import RotaProtegida from './sessao/RotaProtegida'
+import SoFinanceiro from './sessao/SoFinanceiro'
 
 export default function App() {
   return (
@@ -32,17 +33,21 @@ export default function App() {
             <Route index element={<ListaAlunos />} />
             <Route path="responsaveis" element={<ListaResponsaveis />} />
             <Route path="matriculas" element={<ListaMatriculas />} />
-            <Route path="padrinhos" element={<ListaPadrinhos />} />
+            <Route element={<SoFinanceiro />}>
+              <Route path="padrinhos" element={<ListaPadrinhos />} />
+            </Route>
           </Route>
-          <Route path="mensalidades" element={<Mensalidades />} />
-          <Route path="pendencias" element={<Pendencias />} />
-          <Route path="cobrancas" element={<Cobrancas />} />
-          <Route path="cobrancas/empresa/:id" element={<RelatorioDaEmpresa />} />
-          <Route path="despesas" element={<Despesas />} />
-          <Route path="receitas" element={<Receitas />} />
-          <Route path="caixa" element={<Caixa />} />
-          <Route path="fechamento" element={<FechamentoDeContas />} />
-          <Route path="previsao" element={<Previsao />} />
+          <Route element={<SoFinanceiro />}>
+            <Route path="mensalidades" element={<Mensalidades />} />
+            <Route path="pendencias" element={<Pendencias />} />
+            <Route path="cobrancas" element={<Cobrancas />} />
+            <Route path="cobrancas/empresa/:id" element={<RelatorioDaEmpresa />} />
+            <Route path="despesas" element={<Despesas />} />
+            <Route path="receitas" element={<Receitas />} />
+            <Route path="caixa" element={<Caixa />} />
+            <Route path="fechamento" element={<FechamentoDeContas />} />
+            <Route path="previsao" element={<Previsao />} />
+          </Route>
           <Route path="usuarios" element={<Usuarios />} />
           <Route path="*" element={<NaoEncontrada />} />
         </Route>

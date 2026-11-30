@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 
 import { API_URL, apiGet, type Health } from '../api/client'
+import { useSessao } from '../sessao/contexto'
 import ResumoDoMes from './ResumoDoMes'
 
 type Estado = { tipo: 'carregando' } | { tipo: 'ok'; dados: Health } | { tipo: 'erro' }
@@ -27,6 +28,7 @@ function Indicador({ rotulo, ok, texto }: { rotulo: string; ok: boolean | null; 
 
 export default function Inicio() {
   const [estado, setEstado] = useState<Estado>({ tipo: 'carregando' })
+  const { veFinanceiro } = useSessao()
 
   useEffect(() => {
     const controle = new AbortController()
@@ -49,10 +51,14 @@ export default function Inicio() {
     <section className="pagina">
       <header className="pagina-cabecalho">
         <h1>{saudacao()}</h1>
-        <p>Veja a situação financeira do mês de relance e abra a tela que detalha cada número.</p>
+        <p>
+          {veFinanceiro
+            ? 'Veja a situação financeira do mês de relance e abra a tela que detalha cada número.'
+            : 'Cadastre e mantenha em dia os alunos, os responsáveis e as matrículas.'}
+        </p>
       </header>
 
-      <ResumoDoMes />
+      {veFinanceiro && <ResumoDoMes />}
 
       <ul className="atalhos">
         <li>

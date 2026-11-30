@@ -57,7 +57,7 @@ export default function ListaMatriculas() {
   const [gaveta, setGaveta] = useState<Gaveta>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const buscaAtrasada = useAtraso(busca.trim())
-  const { podeEditar } = useSessao()
+  const { podeCadastrar } = useSessao()
 
   // As empresas (ativas e inativas) para o filtro. Sem elas, o filtro simplesmente não aparece
   useEffect(() => {
@@ -140,7 +140,7 @@ export default function ListaMatriculas() {
             ))}
           </select>
         )}
-        {podeEditar && (
+        {podeCadastrar && (
           <button
             type="button"
             className="botao botao-principal botao-com-icone"
@@ -182,7 +182,7 @@ export default function ListaMatriculas() {
             titulo="Nenhuma matrícula ainda"
             texto="Matricule um aluno e defina o valor da mensalidade para que ela passe a ser cobrada."
           >
-            {podeEditar && (
+            {podeCadastrar && (
               <button
                 type="button"
                 className="botao botao-principal botao-com-icone"
@@ -265,7 +265,7 @@ export default function ListaMatriculas() {
         descricao={
           gaveta?.modo !== 'detalhe'
             ? 'Escolha o aluno e defina o valor da mensalidade.'
-            : podeEditar
+            : podeCadastrar
               ? 'Dados da matrícula e encerramento.'
               : 'Dados da matrícula. Seu perfil pode consultar, mas não alterar.'
         }

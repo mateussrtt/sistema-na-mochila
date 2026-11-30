@@ -9,6 +9,10 @@ export type Sessao = {
   conferindo: boolean
   /** Administrador e operador podem cadastrar e editar. Consulta só visualiza. */
   podeEditar: boolean
+  /** Quem cadastra e edita alunos, responsáveis e matrículas: administrador, operador e secretaria */
+  podeCadastrar: boolean
+  /** A secretaria cuida só dos cadastros: não vê mensalidades, caixa nem nada de dinheiro */
+  veFinanceiro: boolean
   /** Só o administrador gerencia usuários */
   ehAdmin: boolean
   entrar: (email: string, senha: string) => Promise<void>

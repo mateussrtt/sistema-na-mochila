@@ -38,7 +38,7 @@ export default function FormResponsavel({
   aoSalvar,
   aoCancelar,
 }: Props) {
-  const { podeEditar } = useSessao()
+  const { podeCadastrar } = useSessao()
   const [nome, setNome] = useState(responsavel?.nome ?? nomeInicial)
   const [telefone, setTelefone] = useState(mascaraTelefone(responsavel?.telefone ?? ''))
   const [email, setEmail] = useState(responsavel?.email ?? '')
@@ -152,16 +152,16 @@ export default function FormResponsavel({
 
   return (
     <form className="gaveta-formulario" noValidate onSubmit={aoEnviar}>
-      <fieldset className="gaveta-conteudo" disabled={!podeEditar}>
+      <fieldset className="gaveta-conteudo" disabled={!podeCadastrar}>
         {campos}
       </fieldset>
       <footer className="gaveta-rodape">
         <span />
         <div className="gaveta-rodape-acoes">
           <button type="button" className="botao botao-texto" onClick={aoCancelar}>
-            {podeEditar ? 'Cancelar' : 'Fechar'}
+            {podeCadastrar ? 'Cancelar' : 'Fechar'}
           </button>
-          {podeEditar && (
+          {podeCadastrar && (
             <button type="submit" className="botao botao-principal" disabled={salvando}>
               {salvando && 'Salvando…'}
               {!salvando && (responsavel ? 'Salvar alterações' : 'Cadastrar responsável')}

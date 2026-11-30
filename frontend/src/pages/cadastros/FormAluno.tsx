@@ -27,7 +27,7 @@ type Erros = Partial<Record<'nome' | 'data_nascimento' | 'responsaveis' | 'geral
 
 export default function FormAluno({ aluno, aoSalvar, aoCancelar }: Props) {
   // O perfil de consulta abre o painel só para ver os dados
-  const { podeEditar } = useSessao()
+  const { podeCadastrar } = useSessao()
   const [nome, setNome] = useState(aluno?.nome ?? '')
   const [nascimento, setNascimento] = useState(aluno?.data_nascimento ?? '')
   const [escola, setEscola] = useState(aluno?.escola ?? '')
@@ -123,7 +123,7 @@ export default function FormAluno({ aluno, aoSalvar, aoCancelar }: Props) {
 
   return (
     <form className="gaveta-formulario" noValidate onSubmit={aoEnviar}>
-      <fieldset className="gaveta-conteudo" disabled={!podeEditar}>
+      <fieldset className="gaveta-conteudo" disabled={!podeCadastrar}>
         <Campo id="aluno-nome" rotulo="Nome do aluno" erro={erros.nome}>
           <input
             {...ligacaoDoCampo('aluno-nome', erros.nome)}
@@ -179,7 +179,7 @@ export default function FormAluno({ aluno, aoSalvar, aoCancelar }: Props) {
                     <strong>{r.nome}</strong>
                     <span>{[r.telefone, r.email].filter(Boolean).join(', ')}</span>
                   </span>
-                  {podeEditar && (
+                  {podeCadastrar && (
                     <button
                       type="button"
                       className="botao-icone"
@@ -194,7 +194,7 @@ export default function FormAluno({ aluno, aoSalvar, aoCancelar }: Props) {
             </ul>
           )}
 
-          {!podeEditar ? null : novoResponsavel === null ? (
+          {!podeCadastrar ? null : novoResponsavel === null ? (
             <>
               <SeletorResponsavel
                 idsVinculados={responsaveis.map((r) => r.id)}
@@ -265,7 +265,7 @@ export default function FormAluno({ aluno, aoSalvar, aoCancelar }: Props) {
       </fieldset>
 
       <footer className="gaveta-rodape">
-        {aluno && podeEditar ? (
+        {aluno && podeCadastrar ? (
           <button
             type="button"
             className="botao botao-texto botao-com-icone"
@@ -284,9 +284,9 @@ export default function FormAluno({ aluno, aoSalvar, aoCancelar }: Props) {
         )}
         <div className="gaveta-rodape-acoes">
           <button type="button" className="botao botao-texto" onClick={aoCancelar}>
-            {podeEditar ? 'Cancelar' : 'Fechar'}
+            {podeCadastrar ? 'Cancelar' : 'Fechar'}
           </button>
-          {podeEditar && (
+          {podeCadastrar && (
             <button type="submit" className="botao botao-principal" disabled={salvando}>
               {salvando ? 'Salvando…' : aluno ? 'Salvar alterações' : 'Cadastrar aluno'}
             </button>

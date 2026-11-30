@@ -16,7 +16,7 @@ import { useSessao } from '../../sessao/contexto'
 import { ligacaoDoCampo } from '../../utils/campo'
 import { emailValido } from '../../utils/formato'
 
-const PERFIS: Perfil[] = ['operador', 'consulta', 'administrador']
+const PERFIS: Perfil[] = ['operador', 'consulta', 'secretaria', 'administrador']
 
 type Props = {
   usuario?: Usuario
