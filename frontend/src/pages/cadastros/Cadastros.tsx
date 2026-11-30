@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 
+import { useSessao } from '../../sessao/contexto'
+
 export default function Cadastros() {
   const { pathname } = useLocation()
+  const { veFinanceiro } = useSessao()
   const abas = useRef<HTMLElement>(null)
 
   // Em telas muito estreitas as abas rolam dentro da barra: a aba aberta precisa estar à vista
@@ -17,8 +20,9 @@ export default function Cadastros() {
       <header className="pagina-cabecalho">
         <h1>Alunos e matrículas</h1>
         <p>
-          Cadastre os alunos, vincule quem responde por cada um, matricule-os definindo a
-          mensalidade e registre as empresas que apadrinham alunos.
+          {veFinanceiro
+            ? 'Cadastre os alunos, vincule quem responde por cada um, matricule-os definindo a mensalidade e registre as empresas que apadrinham alunos.'
+            : 'Cadastre os alunos, vincule quem responde por cada um e faça as matrículas.'}
         </p>
       </header>
 
@@ -28,7 +32,7 @@ export default function Cadastros() {
         </NavLink>
         <NavLink to="/alunos/responsaveis">Responsáveis</NavLink>
         <NavLink to="/alunos/matriculas">Matrículas</NavLink>
-        <NavLink to="/alunos/padrinhos">Padrinhos</NavLink>
+        {veFinanceiro && <NavLink to="/alunos/padrinhos">Padrinhos</NavLink>}
       </nav>
 
       <Outlet />

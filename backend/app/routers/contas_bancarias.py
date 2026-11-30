@@ -6,14 +6,17 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core import tempo
-from app.core.acesso import LOGADO, SO_ADMIN
+from app.core.acesso import SO_ADMIN, VE_FINANCEIRO
 from app.db.session import get_db
 from app.models import ContaBancaria
 from app.schemas.comum import ID_MAXIMO
 from app.schemas.conta import ContaEntrada, ContaLeitura
 
-# Todas as rotas exigem login. Só o administrador cria, renomeia e desativa as contas (RN13)
-router = APIRouter(prefix="/contas-bancarias", tags=["contas bancárias"], dependencies=[LOGADO])
+# Todas as rotas exigem login num perfil do financeiro: a secretaria não entra aqui.
+# Só o administrador cria, renomeia e desativa as contas (RN13)
+router = APIRouter(
+    prefix="/contas-bancarias", tags=["contas bancárias"], dependencies=[VE_FINANCEIRO]
+)
 
 Banco = Annotated[Session, Depends(get_db)]
 ContaId = Annotated[int, Path(gt=0, le=ID_MAXIMO)]

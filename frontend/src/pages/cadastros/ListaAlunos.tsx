@@ -36,7 +36,7 @@ export default function ListaAlunos() {
   const [gaveta, setGaveta] = useState<Gaveta>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const buscaAtrasada = useAtraso(busca.trim())
-  const { podeEditar } = useSessao()
+  const { podeCadastrar } = useSessao()
 
   useEffect(() => {
     const controle = new AbortController()
@@ -85,7 +85,7 @@ export default function ListaAlunos() {
             </button>
           ))}
         </div>
-        {podeEditar && (
+        {podeCadastrar && (
           <button
             type="button"
             className="botao botao-principal botao-com-icone"
@@ -112,7 +112,7 @@ export default function ListaAlunos() {
             titulo="Nenhum aluno ativo ainda"
             texto="Cadastre o primeiro aluno e vincule os responsáveis por ele."
           >
-            {podeEditar && (
+            {podeCadastrar && (
               <button
                 type="button"
                 className="botao botao-principal botao-com-icone"
@@ -187,7 +187,7 @@ export default function ListaAlunos() {
         aberta={gaveta !== null}
         titulo={gaveta?.modo === 'editar' ? gaveta.aluno.nome : 'Cadastrar aluno'}
         descricao={
-          !podeEditar
+          !podeCadastrar
             ? 'Seu perfil pode consultar os dados, mas não alterar.'
             : gaveta?.modo === 'editar'
               ? 'Edite os dados ou os responsáveis vinculados.'

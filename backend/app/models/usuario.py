@@ -11,6 +11,8 @@ class Perfil(enum.StrEnum):
     ADMINISTRADOR = "administrador"
     OPERADOR = "operador"
     CONSULTA = "consulta"
+    # Só os cadastros (alunos, responsáveis e matrículas): não vê nada da parte financeira
+    SECRETARIA = "secretaria"
 
 
 class Usuario(Base):

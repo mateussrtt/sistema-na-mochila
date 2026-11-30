@@ -4,6 +4,7 @@ import pytest
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.models import CategoriaDespesa, Perfil, Usuario
 from app.routers import categorias_despesa as rota_categorias
 
@@ -410,7 +411,7 @@ def test_token_invalido_nao_acessa(sem_login):
     assert resposta.status_code == 401
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_consultam(api, api_como, perfil):
     criada = criar(api)
     cliente = api_como(perfil)

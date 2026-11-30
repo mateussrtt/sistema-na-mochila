@@ -22,7 +22,7 @@ export default function ListaResponsaveis() {
   const [gaveta, setGaveta] = useState<Gaveta>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const buscaAtrasada = useAtraso(busca.trim())
-  const { podeEditar } = useSessao()
+  const { podeCadastrar } = useSessao()
 
   useEffect(() => {
     const controle = new AbortController()
@@ -53,7 +53,7 @@ export default function ListaResponsaveis() {
           aoMudar={setBusca}
           placeholder="Buscar responsável pelo nome"
         />
-        {podeEditar && (
+        {podeCadastrar && (
           <button
             type="button"
             className="botao botao-principal botao-com-icone"
@@ -125,7 +125,7 @@ export default function ListaResponsaveis() {
         aberta={gaveta !== null}
         titulo={gaveta?.modo === 'editar' ? gaveta.responsavel.nome : 'Cadastrar responsável'}
         descricao={
-          podeEditar
+          podeCadastrar
             ? 'Informe ao menos um contato: telefone ou e-mail.'
             : 'Seu perfil pode consultar os dados, mas não alterar.'
         }

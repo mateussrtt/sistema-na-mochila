@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, contains_eager, joinedload, selectinload
 
 from app.core import lancamentos, tempo
-from app.core.acesso import LOGADO, PODE_EDITAR, SO_ADMIN, UsuarioLogado
+from app.core.acesso import PODE_EDITAR, SO_ADMIN, VE_FINANCEIRO, UsuarioLogado
 from app.db.session import get_db
 from app.models import (
     Cobranca,
@@ -37,9 +37,10 @@ from app.schemas.comum import ID_MAXIMO
 from app.schemas.matricula import AlunoResumo
 from app.schemas.mensalidade import MotivoEntrada
 
-# Todas as rotas exigem login. Registrar a nota e o pagamento exige operador ou administrador;
+# Todas as rotas exigem login num perfil do financeiro: a secretaria não entra aqui.
+# Registrar a nota e o pagamento exige operador ou administrador;
 # cancelar, só administrador (RN13). A cobrança nasce quando as mensalidades do mês são geradas
-router = APIRouter(prefix="/cobrancas", tags=["cobranças"], dependencies=[LOGADO])
+router = APIRouter(prefix="/cobrancas", tags=["cobranças"], dependencies=[VE_FINANCEIRO])
 
 Banco = Annotated[Session, Depends(get_db)]
 IdDaCobranca = Annotated[int, Path(gt=0, le=ID_MAXIMO)]

@@ -48,7 +48,15 @@ def exige_perfil(*perfis: Perfil) -> Callable[[Usuario], Usuario]:
     return verifica
 
 
+# Quem vê a parte financeira: mensalidades, cobranças, despesas, receitas, caixa e painéis.
+# A secretaria só cuida dos cadastros e não entra em nenhuma dessas rotas
+PERFIS_DO_FINANCEIRO = (Perfil.ADMINISTRADOR, Perfil.OPERADOR, Perfil.CONSULTA)
+# Quem cadastra e edita alunos, responsáveis e matrículas
+PERFIS_DO_CADASTRO = (Perfil.ADMINISTRADOR, Perfil.OPERADOR, Perfil.SECRETARIA)
+
 # Para usar em dependencies=[...] das rotas
 LOGADO = Depends(usuario_logado)
+VE_FINANCEIRO = Depends(exige_perfil(*PERFIS_DO_FINANCEIRO))
+PODE_CADASTRAR = Depends(exige_perfil(*PERFIS_DO_CADASTRO))
 PODE_EDITAR = Depends(exige_perfil(Perfil.ADMINISTRADOR, Perfil.OPERADOR))
 SO_ADMIN = Depends(exige_perfil(Perfil.ADMINISTRADOR))

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core import tempo
-from app.core.acesso import LOGADO
+from app.core.acesso import VE_FINANCEIRO
 from app.core.empresas import resumo_das_empresas
 from app.core.saldo import saldo_do_mes
 from app.db.session import get_db
@@ -18,8 +18,8 @@ from app.schemas.resumo import (
     ResumoDoMesLeitura,
 )
 
-# Só leitura: qualquer perfil logado vê o resumo. Não há nada para alterar aqui
-router = APIRouter(prefix="/resumo", tags=["resumo"], dependencies=[LOGADO])
+# Só leitura: qualquer perfil do financeiro vê o resumo (a secretaria não)
+router = APIRouter(prefix="/resumo", tags=["resumo"], dependencies=[VE_FINANCEIRO])
 
 Banco = Annotated[Session, Depends(get_db)]
 

@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.core import lancamentos, tempo
-from app.core.acesso import LOGADO, PODE_EDITAR, SO_ADMIN, UsuarioLogado
+from app.core.acesso import PODE_EDITAR, SO_ADMIN, VE_FINANCEIRO, UsuarioLogado
 from app.core.apadrinhamento import Apadrinhado, incluir_apadrinhados
 from app.db.session import get_db
 from app.models import (
@@ -39,9 +39,10 @@ from app.schemas.mensalidade import (
     primeiro_dia_do_mes,
 )
 
-# Todas as rotas exigem login. Gerar mensalidades e registrar pagamento exigem perfil de
+# Todas as rotas exigem login num perfil do financeiro: a secretaria não entra aqui.
+# Gerar mensalidades e registrar pagamento exigem perfil de
 # operador ou administrador; isentar, cancelar e cancelar pagamento, só administrador (RN13)
-router = APIRouter(prefix="/mensalidades", tags=["mensalidades"], dependencies=[LOGADO])
+router = APIRouter(prefix="/mensalidades", tags=["mensalidades"], dependencies=[VE_FINANCEIRO])
 
 Banco = Annotated[Session, Depends(get_db)]
 IdDaMensalidade = Annotated[int, Path(gt=0, le=ID_MAXIMO)]

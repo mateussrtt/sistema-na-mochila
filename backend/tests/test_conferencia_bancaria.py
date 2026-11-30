@@ -12,6 +12,7 @@ import pytest
 from sqlalchemy import event
 
 from app.core import conferencia as nucleo
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.core.saldo import Movimento, Parcela
 from app.db.session import engine
 from app.models import Perfil
@@ -650,7 +651,7 @@ def test_sem_login_nao_acessa(sem_login):
     )
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_veem_a_conferencia(api, api_como, perfil):
     fechar(api, "2026-12-01", "10.00", "20.00")
 

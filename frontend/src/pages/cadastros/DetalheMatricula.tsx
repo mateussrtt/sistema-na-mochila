@@ -18,10 +18,10 @@ export default function DetalheMatricula({ matricula, aoEncerrar, aoFechar }: Pr
   const [data, setData] = useState(hojeIso())
   const [erro, setErro] = useState<string | undefined>()
   const [salvando, setSalvando] = useState(false)
-  const { podeEditar } = useSessao()
+  const { podeCadastrar } = useSessao()
   const ativa = matricula.situacao === 'ativa'
   // O perfil de consulta vê os dados, mas não encerra
-  const encerravel = ativa && podeEditar
+  const encerravel = ativa && podeCadastrar
 
   async function aoEnviar(evento: FormEvent) {
     evento.preventDefault()

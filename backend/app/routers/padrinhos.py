@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core import tempo
-from app.core.acesso import LOGADO, PODE_EDITAR
+from app.core.acesso import LOGADO, PODE_EDITAR, VE_FINANCEIRO
 from app.core.empresas import cobrancas_da_empresa
 from app.db.session import get_db
 from app.models import (
@@ -31,7 +31,8 @@ from app.schemas.relatorio_empresa import (
     TotaisDoRelatorio,
 )
 
-# Todas as rotas exigem login. As que alteram dados exigem perfil de operador ou administrador
+# Todas as rotas exigem login. As que alteram dados exigem perfil de operador ou administrador.
+# A secretaria lista as empresas (para escolher a empresa na matrícula), mas não vê o relatório
 router = APIRouter(prefix="/padrinhos", tags=["padrinhos"], dependencies=[LOGADO])
 
 Banco = Annotated[Session, Depends(get_db)]
@@ -154,11 +155,13 @@ def totais(cobrancas) -> TotaisDoRelatorio:
     return TotaisDoRelatorio(cobrado=cobrado, pago=pago, em_aberto=em_aberto, cancelado=cancelado)
 
 
-@router.get("/{padrinho_id}/relatorio", response_model=RelatorioDaEmpresa)
+@router.get(
+    "/{padrinho_id}/relatorio", response_model=RelatorioDaEmpresa, dependencies=[VE_FINANCEIRO]
+)
 def relatorio(padrinho_id: PadrinhoId, db: Banco) -> RelatorioDaEmpresa:
     """O que foi cobrado e pago da empresa em cada mês e os alunos que ela apadrinha (RF32).
 
-    Só leitura, para qualquer perfil logado (os mesmos que já veem as cobranças). Traz o nome dos
+    Só leitura, para os perfis que já veem as cobranças (a secretaria não). Traz o nome dos
     alunos e os valores, sem contato, CNPJ nem outros dados pessoais (RN14). Vale também para
     a empresa inativa: o histórico continua consultável.
     """

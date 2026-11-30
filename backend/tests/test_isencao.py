@@ -5,6 +5,7 @@ from sqlalchemy import event, func, select, text, update
 from sqlalchemy.exc import DataError, IntegrityError
 
 from app.core import tempo
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.db.session import engine
 from app.models import Mensalidade, Perfil, StatusMensalidade, Usuario
 
@@ -403,7 +404,7 @@ def test_administrador_desativado_nao_altera(api, api_como, db, mensalidade, aca
 
 def test_todos_os_perfis_veem_o_motivo_na_lista(api, api_como, mensalidade):
     alterar(api, mensalidade["id"], "isentar", motivo="Recesso de julho")
-    for perfil in Perfil:
+    for perfil in PERFIS_DO_FINANCEIRO:
         (item,) = api_como(perfil).get("/api/mensalidades").json()
         assert item["motivo"] == "Recesso de julho"
 

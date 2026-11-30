@@ -47,6 +47,8 @@ export default function ProvedorDeSessao({ children }: { children: ReactNode }) 
       usuario,
       conferindo,
       podeEditar: usuario?.perfil === 'administrador' || usuario?.perfil === 'operador',
+      podeCadastrar: usuario !== null && usuario.perfil !== 'consulta',
+      veFinanceiro: usuario !== null && usuario.perfil !== 'secretaria',
       ehAdmin: usuario?.perfil === 'administrador',
       entrar,
       sair,

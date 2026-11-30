@@ -5,15 +5,16 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.acesso import LOGADO, PODE_EDITAR
+from app.core.acesso import PODE_EDITAR, VE_FINANCEIRO
 from app.db.session import get_db
 from app.models import CategoriaDespesa
 from app.schemas.comum import ID_MAXIMO, termo_de_busca
 from app.schemas.despesa import CategoriaDespesaEntrada, CategoriaDespesaLeitura
 
-# Todas as rotas exigem login. As que alteram dados exigem perfil de operador ou administrador
+# Todas as rotas exigem login num perfil do financeiro: a secretaria não entra aqui.
+# As que alteram dados exigem perfil de operador ou administrador
 router = APIRouter(
-    prefix="/categorias-despesa", tags=["categorias de despesa"], dependencies=[LOGADO]
+    prefix="/categorias-despesa", tags=["categorias de despesa"], dependencies=[VE_FINANCEIRO]
 )
 
 Banco = Annotated[Session, Depends(get_db)]

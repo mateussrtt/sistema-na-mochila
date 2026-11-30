@@ -8,9 +8,9 @@ from decimal import Decimal
 
 import pytest
 
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.core.fluxo import LinhaDoFluxo, ordenar
 from app.core.saldo import Parcela
-from app.models import Perfil
 from tests.test_caixa import (
     MOTIVO,
     caixa,
@@ -246,7 +246,7 @@ def test_categoria_renomeada_aparece_com_o_nome_novo(api):
 # ---------- Quem vê e o que a resposta traz ----------
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_veem_o_fluxo(api, api_como, perfil):
     despesa_em(api, "Peças", "10.00")
     dados = caixa(api_como(perfil))

@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import delete, event, select, update
 
 from app.core import tempo
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.db.session import engine
 from app.models import (
     Aluno,
@@ -622,7 +623,7 @@ def test_token_invalido_nao_ve_o_painel(sem_login):
     assert resposta.status_code == 401
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_veem_o_painel(api, api_como, perfil):
     aluno_em_atraso(api)
     gerar(api, "2026-10")

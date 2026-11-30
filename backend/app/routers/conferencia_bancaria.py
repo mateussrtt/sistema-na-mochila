@@ -3,14 +3,14 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.core.acesso import LOGADO
+from app.core.acesso import VE_FINANCEIRO
 from app.core.conferencia import conferencia
 from app.db.session import get_db
 from app.schemas.conta import ConferenciaLeitura
 
-# Só leitura: qualquer perfil logado vê a conferência, como já vê o caixa
+# Só leitura: qualquer perfil do financeiro vê a conferência, como já vê o caixa
 router = APIRouter(
-    prefix="/conferencia-bancaria", tags=["conferência bancária"], dependencies=[LOGADO]
+    prefix="/conferencia-bancaria", tags=["conferência bancária"], dependencies=[VE_FINANCEIRO]
 )
 
 Banco = Annotated[Session, Depends(get_db)]

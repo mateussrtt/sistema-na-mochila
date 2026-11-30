@@ -13,6 +13,7 @@ from sqlalchemy import event
 
 from app.core import periodo as modulo_periodo
 from app.core import tempo
+from app.core.acesso import PERFIS_DO_FINANCEIRO
 from app.core.periodo import (
     ANTIGO_DEMAIS,
     FIM_ANTES_DO_INICIO,
@@ -29,7 +30,6 @@ from app.core.saldo import (
     somar_movimentos,
 )
 from app.db.session import engine
-from app.models import Perfil
 from app.schemas.mensalidade import MENSAGEM_DO_MES
 from tests.test_caixa import (
     MOTIVO,
@@ -580,7 +580,7 @@ def test_sem_login_nao_acessa(sem_login):
     assert sem_login.get("/api/caixa/periodo", headers=headers).status_code == 401
 
 
-@pytest.mark.parametrize("perfil", list(Perfil))
+@pytest.mark.parametrize("perfil", PERFIS_DO_FINANCEIRO)
 def test_todos_os_perfis_veem_o_caixa_do_periodo(api, api_como, perfil):
     lancar_despesa(api, valor="10.00", data="2026-11-10")
 

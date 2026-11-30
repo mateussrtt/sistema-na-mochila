@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 
+import logo from '../assets/logo-na-mochila.webp'
 import { useSessao } from './contexto'
 
 /** Só mostra as telas para quem entrou. Quem não entrou vai para a tela de login. */
@@ -10,9 +11,7 @@ export default function RotaProtegida() {
   if (conferindo) {
     return (
       <div className="abertura" role="status">
-        <span className="marca-selo" aria-hidden="true">
-          NM
-        </span>
+        <img className="marca-selo" src={logo} alt="" width={48} height={48} />
         <span>Abrindo o sistema…</span>
       </div>
     )
