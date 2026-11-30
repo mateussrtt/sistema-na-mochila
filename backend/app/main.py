@@ -12,6 +12,8 @@ from app.routers import (
     categorias_despesa,
     categorias_receita,
     cobrancas,
+    conferencia_bancaria,
+    contas_bancarias,
     despesas,
     health,
     matriculas,
@@ -22,6 +24,7 @@ from app.routers import (
     receitas,
     responsaveis,
     resumo,
+    saldos_bancarios,
     usuarios,
 )
 
@@ -62,6 +65,9 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(caixa.router, prefix="/api")
 app.include_router(categorias_despesa.router, prefix="/api")
 app.include_router(cobrancas.router, prefix="/api")
+app.include_router(contas_bancarias.router, prefix="/api")
+app.include_router(saldos_bancarios.router, prefix="/api")
+app.include_router(conferencia_bancaria.router, prefix="/api")
 app.include_router(despesas.router, prefix="/api")
 app.include_router(categorias_receita.router, prefix="/api")
 app.include_router(receitas.router, prefix="/api")

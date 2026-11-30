@@ -57,6 +57,19 @@ def conferir_dinheiro(valor: Decimal, nome: str) -> Decimal:
     return valor.quantize(Decimal("0.01"))
 
 
+def conferir_saldo(valor: Decimal, nome: str) -> Decimal:
+    """Confere um saldo em reais: pode ser zero ou negativo (conta no vermelho), com até 2 casas e
+    menos de 100 milhões em valor absoluto.
+
+    Devolve o valor com exatamente 2 casas (RNF08).
+    """
+    if valor.as_tuple().exponent < -2:
+        raise ValueError("Use no máximo 2 casas decimais")
+    if abs(valor) >= Decimal(10) ** 8:
+        raise ValueError(f"{nome} é alto demais")
+    return valor.quantize(Decimal("0.01"))
+
+
 def termo_de_busca(busca: str | None) -> str:
     """Limpa o texto digitado na busca. O caractere nulo é descartado."""
     return busca.replace("\x00", "").strip() if busca else ""

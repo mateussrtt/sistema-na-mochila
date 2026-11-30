@@ -15,6 +15,7 @@ from app.models.cobranca import (
     emissao_atrasada,
     situacao_da_cobranca,
 )
+from app.models.conta import ContaBancaria, SaldoBancario
 from app.models.despesa import CategoriaDespesa, Despesa
 from app.models.matricula import Bolsa, Matricula, SituacaoMatricula
 from app.models.mensalidade import (
@@ -40,6 +41,7 @@ __all__ = [
     "CategoriaDespesa",
     "CategoriaReceita",
     "Cobranca",
+    "ContaBancaria",
     "Despesa",
     "FormaDePagamento",
     "FormaDePagamentoCobranca",
@@ -51,6 +53,7 @@ __all__ = [
     "Perfil",
     "Receita",
     "Responsavel",
+    "SaldoBancario",
     "SituacaoCobranca",
     "SituacaoMatricula",
     "SituacaoMensalidade",

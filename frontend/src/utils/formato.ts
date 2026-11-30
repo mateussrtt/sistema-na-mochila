@@ -123,6 +123,19 @@ export function lerValor(texto: string): number | null {
   return Number(limpo.replace(',', '.'))
 }
 
+/** Como `lerValor`, mas aceita saldo negativo (conta no vermelho): "-320,50" → -320.5 */
+export function lerSaldo(texto: string): number | null {
+  const limpo = texto.trim()
+  if (!/^-?\d+([.,]\d{1,2})?$/.test(limpo)) return null
+  return Number(limpo.replace(',', '.'))
+}
+
+/** Valor com sinal explícito para diferenças: +R$ 100,00, -R$ 45,00 ou R$ 0,00 */
+export function formatarDiferenca(valor: string | number): string {
+  const numero = Number(valor)
+  return `${numero > 0 ? '+' : ''}${formatarMoeda(numero)}`
+}
+
 /** Valor em reais como número inteiro de centavos, para comparar sem erro de arredondamento */
 export function emCentavos(valor: string | number): number {
   return Math.round(Number(valor) * 100)
