@@ -20,7 +20,7 @@ O backend roda no plano gratuito do Render, que "dorme" quando fica parado: o pr
 
 | Área | Funcionalidades |
 |---|---|
-| **Acesso** | Login com e-mail e senha, três perfis de usuário, cadastro e desativação de usuários, troca de senha |
+| **Acesso** | Login com e-mail e senha, quatro perfis de usuário, cadastro e desativação de usuários, troca de senha |
 | **Alunos** | Cadastro, edição, busca e inativação (nenhum aluno é apagado); responsáveis com telefone ou e-mail; matrículas com valor da mensalidade e bolsa (parcial, integral ou apadrinhada) |
 | **Mensalidades** | Geração mensal sem duplicar, registro de pagamento, situação (a vencer, atrasada, paga, isenta, cancelada), isenção e cancelamento com motivo |
 | **Pendências** | Painel de mensalidades em atraso, agrupado por responsável, com os contatos para a cobrança |
@@ -29,6 +29,7 @@ O backend roda no plano gratuito do Render, que "dorme" quando fica parado: o pr
 | **Caixa** | Saldo do mês, fluxo de caixa por categoria e filtro por período |
 | **Previsão** | Receita prevista do mês atual e dos 11 seguintes, com o que já entrou e o que falta |
 | **Início** | Resumo do mês: recebido, em atraso, despesas, saldo e a situação das empresas padrinhas |
+| **Fechamento de contas** | Saldo de cada conta do banco informado por quem a acompanha; o sistema soma as contas e compara com as entradas e saídas do caixa, mostrando se confere ou qual é a diferença |
 
 ### Perfis de usuário
 
@@ -37,6 +38,7 @@ O backend roda no plano gratuito do Render, que "dorme" quando fica parado: o pr
 | **Administrador** | Tudo, incluindo gerenciar usuários, isentar mensalidades e cancelar lançamentos |
 | **Operador** | Cadastrar alunos, responsáveis e matrículas; registrar pagamentos, despesas e receitas; consultar os painéis |
 | **Consulta** | Somente ver os painéis e relatórios |
+| **Secretaria** | Cadastrar e editar alunos, responsáveis e matrículas; não vê nada da parte financeira |
 
 ### Regras principais
 
@@ -81,7 +83,16 @@ render.yaml  configuração do backend no Render
 
 ## Como rodar no seu computador
 
-Precisa de **Python 3.12**, **Node 24** e um **PostgreSQL** acessível.
+Precisa de **Python 3.12**, **Node 24** e um **PostgreSQL 16** em execução.
+
+### Banco de dados
+
+Crie um banco vazio para o sistema (e outro, só para os testes):
+
+```bash
+psql -U postgres -c "CREATE DATABASE na_mochila"
+psql -U postgres -c "CREATE DATABASE na_mochila_teste"
+```
 
 ### Backend
 
@@ -109,7 +120,7 @@ python -m app.criar_admin          # cria o primeiro administrador
 uvicorn app.main:app --reload      # API em http://127.0.0.1:8000
 ```
 
-A documentação interativa da API fica em http://127.0.0.1:8000/docs.
+A documentação interativa da API fica em http://127.0.0.1:8000/docs. Para entrar no sistema, use o `ADMIN_EMAIL` e a `ADMIN_SENHA` definidos no `.env`.
 
 | Variável | Para que serve |
 |---|---|
